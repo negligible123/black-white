@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef3fa">
+  <title>黑白空间</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: #eef3fa;
+      color: #263248;
+      font-synthesis: none;
+      --panel: rgba(255, 255, 255, .9);
+      --muted: #66748c;
+      --line: rgba(92, 113, 145, .2);
+      --mint: #168b77;
+      --violet: #7763d5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 5%, rgba(142, 168, 218, .19), transparent 44%),
+        radial-gradient(ellipse at 90% 80%, rgba(118, 190, 177, .12), transparent 35%),
+        #eef3fa;
+    }
+
+    button, select { font: inherit; }
+    button { color: inherit; }
+
+    .app {
+      width: min(1560px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 28px clamp(16px, 4vw, 48px) 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--mint);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(29px, 5vw, 44px);
+      line-height: 1.08;
+      letter-spacing: .04em;
+    }
+
+    .subtitle {
+      max-width: 570px;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .level-badge {
+      flex: 0 0 auto;
+      padding: 9px 13px;
+      border: 1px solid rgba(119, 99, 213, .28);
+      border-radius: 999px;
+      color: #6452bd;
+      background: rgba(119, 99, 213, .08);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(300px, .72fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, .18);
+      backdrop-filter: blur(14px);
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      min-height: 620px;
+      overflow: hidden;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse at 50% 47%, rgba(202, 217, 239, .25), transparent 58%),
+        linear-gradient(145deg, #f8faff, #e8eef7);
+    }
+
+    .stage-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      padding: 18px 20px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .canvas-wrap { position: relative; flex: 1; min-height: 500px; }
+    #currentPosition {
+      padding: 6px 10px;
+      border: 1px solid rgba(217, 119, 6, .3);
+      border-radius: 999px;
+      color: #a44c08;
+      background: rgba(255, 247, 237, .92);
+      font-weight: 750;
+    }
+    canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    canvas.dragging { cursor: grabbing; }
+
+    .legend {
+      position: absolute;
+      bottom: 17px;
+      left: 18px;
+      display: flex;
+      gap: 13px;
+      color: var(--muted);
+      font-size: 11px;
+      pointer-events: none;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 9px; height: 9px; border-radius: 3px; }
+    .swatch.white { border: 1px solid #c8d1df; background: #fff; }
+    .swatch.black { border: 1px solid #30394a; background: #202a3b; }
+    .swatch.start { background: var(--mint); }
+    .swatch.end { background: #ff829b; }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls, .stats, .rules {
+      padding: 19px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      color: #34425a;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    select {
+      width: 100%;
+      height: 39px;
+      padding: 0 10px;
+      border: 1px solid rgba(92, 113, 145, .22);
+      border-radius: 9px;
+      outline: none;
+      color: #263248;
+      background: #fff;
+    }
+
+    select:focus { border-color: var(--violet); }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .button {
+      min-height: 39px;
+      padding: 8px 11px;
+      border: 1px solid rgba(92, 113, 145, .22);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .7);
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+
+    .button:hover { border-color: rgba(119, 99, 213, .55); background: rgba(119, 99, 213, .08); }
+    .button:active { transform: translateY(1px); }
+    .button.primary {
+      grid-column: 1 / -1;
+      border-color: transparent;
+      color: #10172a;
+      background: linear-gradient(105deg, #84e7cf, #a4d9ff);
+      font-weight: 750;
+    }
+    .button.primary:hover { background: linear-gradient(105deg, #a0f1dc, #b9e5ff); }
+    .button:disabled { opacity: .42; cursor: not-allowed; }
+
+    .direction-panel { padding: 18px 19px; }
+    .direction-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .direction-button {
+      min-height: 42px;
+      padding: 7px 6px;
+      border: 1px solid rgba(92, 113, 145, .2);
+      border-radius: 10px;
+      color: #34425a;
+      background: rgba(248, 250, 254, .92);
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .direction-button:hover:not(:disabled) {
+      border-color: rgba(22, 139, 119, .55);
+      background: rgba(22, 139, 119, .08);
+    }
+    .direction-button:active:not(:disabled) { transform: translateY(1px); }
+    .direction-button:disabled { opacity: .45; cursor: not-allowed; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 12px;
+      border: 1px solid rgba(92, 113, 145, .13);
+      border-radius: 12px;
+      background: rgba(245, 248, 253, .86);
+    }
+
+    .stat-label { color: var(--muted); font-size: 11px; }
+    .stat-value { margin-top: 5px; font-size: 21px; font-variant-numeric: tabular-nums; font-weight: 720; }
+    .stat-value.small { font-size: 17px; }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .status-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px rgba(114, 224, 193, .55); }
+    .status-dot.warn { background: #ffbd69; box-shadow: 0 0 12px rgba(255, 189, 105, .5); }
+    .status-dot.done { background: #8dffbb; }
+
+    .rules p, .rules li {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .rules p { margin: 0; }
+    .rules strong { color: #34425a; font-weight: 700; }
+
+    .answer {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid rgba(119, 99, 213, .2);
+      border-radius: 12px;
+      background: rgba(119, 99, 213, .055);
+    }
+    .answer[hidden] { display: none; }
+    .answer-heading { margin: 0 0 6px; color: #6452bd; font-size: 12px; font-weight: 700; }
+    .answer-copy { margin: 0 0 10px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .route-list { max-height: 115px; overflow: auto; margin: 0 0 10px; color: #46546c; font-size: 11px; line-height: 1.8; word-break: break-word; }
+    .answer .button { width: 100%; min-height: 34px; font-size: 11px; }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 15px;
+      color: #697891;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 5;
+      right: 20px;
+      bottom: 20px;
+      max-width: min(420px, calc(100vw - 40px));
+      padding: 12px 16px;
+      border: 1px solid rgba(167, 184, 225, .24);
+      border-radius: 12px;
+      color: #eff3ff;
+      background: #18213a;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .32);
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1000px) {
+      .app { padding-top: 20px; }
+      .layout { grid-template-columns: 1fr; }
+      .stage { min-height: 680px; }
+      .canvas-wrap { min-height: 560px; }
+      .side { display: grid; grid-template-columns: 1fr 1fr; }
+      .controls { grid-column: 1 / -1; }
+      .rules { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 480px) {
+      header { margin-bottom: 16px; }
+      .level-badge { padding: 7px 9px; font-size: 10px; }
+      .subtitle { font-size: 12px; }
+      .stage { min-height: 540px; }
+      .canvas-wrap { min-height: 460px; }
+      .side { display: flex; }
+      .stage-top { padding: 15px 15px 0; }
+      .legend { left: 12px; gap: 9px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <p class="eyebrow">A cube puzzle in three dimensions</p>
+        <h1>黑白空间</h1>
+        <p class="subtitle">从起点出发，抵达终点。每一步都会翻转当前方块及其六个方向的相邻方块，让整个空间归于白色。</p>
+      </div>
+      <div class="level-badge" id="levelBadge">空间 4 × 4 × 4</div>
+    </header>
+
+    <div class="layout">
+      <section class="panel stage" aria-label="三维黑白空间">
+        <div class="stage-top">
+          <span id="currentPosition">当前位置 —</span>
+          <span id="boardDimensions">64 个方块</span>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="spaceCanvas" aria-label="点击相邻方块进行移动"></canvas>
+          <div class="legend" aria-hidden="true">
+            <span><i class="swatch white"></i>白块</span>
+            <span><i class="swatch black"></i>黑块</span>
+            <span><i class="swatch start"></i>起点</span>
+            <span><i class="swatch end"></i>终点</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel controls">
+          <h2 class="section-title">空间设置</h2>
+          <div class="form-row">
+            <div>
+              <label for="sizeSelect">立方体边长</label>
+              <select id="sizeSelect">
+                <option value="4" selected>4 × 4 × 4</option>
+                <option value="5">5 × 5 × 5</option>
+                <option value="6">6 × 6 × 6</option>
+                <option value="8">8 × 8 × 8</option>
+              </select>
+            </div>
+            <div>
+              <label for="difficultySelect">路线难度</label>
+              <select id="difficultySelect">
+                <option value="easy">轻松</option>
+                <option value="normal" selected>标准</option>
+                <option value="hard">挑战</option>
+              </select>
+            </div>
+          </div>
+          <div class="button-row">
+            <button class="button primary" id="newGameButton">生成新空间</button>
+            <button class="button" id="undoButton" disabled>↶ 撤销一步</button>
+            <button class="button" id="resetButton">⟲ 重置</button>
+            <button class="button" id="answerButton">查看答案</button>
+            <button class="button" id="hideAnswerButton" hidden>收起答案</button>
+          </div>
+          <div class="answer" id="answerPanel" hidden>
+            <p class="answer-heading" id="answerHeading">构造路线</p>
+            <p class="answer-copy">这是一条由盘面生成过程保证可通关的路线，不代表理论最短解。</p>
+            <p class="route-list" id="routeList"></p>
+            <button class="button" id="playAnswerButton">▶ 演示这条路线</button>
+          </div>
+        </section>
+
+        <section class="panel direction-panel" aria-label="方向移动">
+          <h2 class="section-title">方向移动</h2>
+          <div class="direction-grid">
+            <button class="direction-button" data-dx="0" data-dy="-1" data-dz="0" aria-label="向上移动">↑ 上</button>
+            <button class="direction-button" data-dx="0" data-dy="1" data-dz="0" aria-label="向下移动">↓ 下</button>
+            <button class="direction-button" data-dx="-1" data-dy="0" data-dz="0" aria-label="向左移动">← 左</button>
+            <button class="direction-button" data-dx="1" data-dy="0" data-dz="0" aria-label="向右移动">→ 右</button>
+            <button class="direction-button" data-dx="0" data-dy="0" data-dz="-1" aria-label="向前移动">↗ 前</button>
+            <button class="direction-button" data-dx="0" data-dy="0" data-dz="1" aria-label="向后移动">↙ 后</button>
+          </div>
+        </section>
+
+        <section class="panel stats">
+          <h2 class="section-title">本局记录</h2>
+          <div class="stats-grid">
+            <div class="stat">
+              <div class="stat-label">用时</div>
+              <div class="stat-value" id="timeValue">00:00</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">步数</div>
+              <div class="stat-value" id="stepsValue">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">剩余黑块</div>
+              <div class="stat-value small" id="blackValue">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">推荐路线</div>
+              <div class="stat-value small" id="solutionValue">— 步</div>
+            </div>
+          </div>
+          <div class="status-line">
+            <i class="status-dot" id="statusDot"></i>
+            <span id="statusText">点击与当前位置相邻的方块开始移动</span>
+          </div>
+        </section>
+
+        <section class="panel rules">
+          <h2 class="section-title">规则提示</h2>
+          <p>点击<strong>相邻方块</strong>，或使用方向按钮向上下左右、前后移动。每次移动会翻转落点及其最多六个邻块。起点不能返回，终点只能抵达一次；所有方块变白后抵达终点即可通关。</p>
+          <p>难度主要改变路线的曲折度与盘面分布，不靠增加路线步数。</p>
+        </section>
+      </aside>
+    </div>
+
+    <footer>
+      <span>提示：终点未满足条件时仍会落在终点；可撤销这一步继续尝试。</span>
+      <span>点击移动 · 拖拽旋转 · 滚轮缩放</span>
+    </footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const canvas = document.getElementById("spaceCanvas");
+      const canvasWrap = document.getElementById("canvasWrap");
+      const ctx = canvas.getContext("2d");
+      const sizeSelect = document.getElementById("sizeSelect");
+      const difficultySelect = document.getElementById("difficultySelect");
+      const undoButton = document.getElementById("undoButton");
+      const resetButton = document.getElementById("resetButton");
+      const answerButton = document.getElementById("answerButton");
+      const hideAnswerButton = document.getElementById("hideAnswerButton");
+      const answerPanel = document.getElementById("answerPanel");
+      const toast = document.getElementById("toast");
+      const directionButtons = document.querySelectorAll(".direction-button");
+
+      let n = 4;
+      let board = [];
+      let start = null;
+      let goal = null;
+      let current = null;
+      let solution = [];
+      let history = [];
+      let steps = 0;
+      let ended = false;
+      let timerStartedAt = null;
+      let elapsedBeforeStart = 0;
+      let timerInterval = null;
+      let toastTimeout = null;
+      let demoInterval = null;
+      let demoMode = false;
+      let answerVisible = false;
+      let hitFaces = [];
+      let hoveredCell = null;
+      let yaw = -0.62;
+      let pitchAngle = 0.48;
+      let zoom = 1;
+      let pointerDrag = null;
+      let suppressNextClick = false;
+
+      const keyOf = (p) => p.x + "," + p.y + "," + p.z;
+      const sameCell = (a, b) => a && b && a.x === b.x && a.y === b.y && a.z === b.z;
+      const copyCell = (p) => ({ x: p.x, y: p.y, z: p.z });
+      const directions = [
+        [1, 0, 0], [-1, 0, 0], [0, 1, 0],
+        [0, -1, 0], [0, 0, 1], [0, 0, -1]
+      ];
+
+      function cellAt(x, y, z) {
+        return x >= 0 && x < n && y >= 0 && y < n && z >= 0 && z < n;
+      }
+
+      function neighbors(p) {
+        return directions
+          .map(([dx, dy, dz]) => ({ x: p.x + dx, y: p.y + dy, z: p.z + dz }))
+          .filter((q) => cellAt(q.x, q.y, q.z));
+      }
+
+      function shuffled(items) {
+        const result = items.slice();
+        for (let i = result.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+      }
+
+      function routeLengthFor(size) {
+        return Math.min(size * size * size - 1, size * 4);
+      }
+
+      function makeRandomRoute(targetLength) {
+        const end = {
+          x: Math.floor(Math.random() * n),
+          y: Math.floor(Math.random() * n),
+          z: Math.floor(Math.random() * n)
+        };
+        const backward = [end];
+        const visited = new Set([keyOf(end)]);
+
+        while (backward.length <= targetLength) {
+          const previous = backward[backward.length - 1];
+          const candidates = shuffled(neighbors(previous))
+            .filter((p) => !visited.has(keyOf(p)));
+          if (candidates.length === 0) return null;
+          const next = candidates[0];
+          backward.push(next);
+          visited.add(keyOf(next));
+        }
+        return backward.reverse();
+      }
+
+      function boardForRoute(route) {
+        const initial = Array.from({ length: n }, () =>
+          Array.from({ length: n }, () => Array(n).fill(true))
+        );
+        for (let i = 1; i < route.length; i++) {
+          const p = route[i];
+          initial[p.x][p.y][p.z] = !initial[p.x][p.y][p.z];
+          for (const q of neighbors(p)) initial[q.x][q.y][q.z] = !initial[q.x][q.y][q.z];
+        }
+        return initial;
+      }
+
+      function routeSpreadScore(route, initialBoard, difficulty) {
+        const regions = n >= 6 ? 3 : 2;
+        const occupied = new Set();
+        const regionCounts = new Map();
+        let blackCount = 0;
+        let neighboringBlackPairs = 0;
+        for (let x = 0; x < n; x++) {
+          for (let y = 0; y < n; y++) {
+            for (let z = 0; z < n; z++) {
+              if (initialBoard[x][y][z]) continue;
+              blackCount++;
+              for (const [dx, dy, dz] of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) {
+                const nx = x + dx, ny = y + dy, nz = z + dz;
+                if (cellAt(nx, ny, nz) && !initialBoard[nx][ny][nz]) neighboringBlackPairs++;
+              }
+              const bx = Math.min(regions - 1, Math.floor(x * regions / n));
+              const by = Math.min(regions - 1, Math.floor(y * regions / n));
+              const bz = Math.min(regions - 1, Math.floor(z * regions / n));
+              const key = bx + "," + by + "," + bz;
+              occupied.add(key);
+              regionCounts.set(key, (regionCounts.get(key) || 0) + 1);
+            }
+          }
+        }
+        const maxRegion = Math.max(0, ...regionCounts.values());
+        const axisSpans = ["x", "y", "z"].map((axis) => {
+          const values = route.map((p) => p[axis]);
+          return Math.max(...values) - Math.min(...values);
+        });
+        const spans = axisSpans.reduce((sum, span) => sum + span, 0);
+        const minimumSpan = Math.min(...axisSpans);
+        const spanTarget = Math.ceil((n - 1) * .7);
+        let turns = 0;
+        for (let i = 2; i < route.length; i++) {
+          const first = directions.find(([dx, dy, dz]) =>
+            route[i - 1].x - route[i - 2].x === dx &&
+            route[i - 1].y - route[i - 2].y === dy &&
+            route[i - 1].z - route[i - 2].z === dz
+          );
+          const second = directions.find(([dx, dy, dz]) =>
+            route[i].x - route[i - 1].x === dx &&
+            route[i].y - route[i - 1].y === dy &&
+            route[i].z - route[i - 1].z === dz
+          );
+          if (first && second && (first[0] !== second[0] || first[1] !== second[1] || first[2] !== second[2])) turns++;
+        }
+        const turnWeight = difficulty === "hard" ? 2.4 : difficulty === "easy" ? .8 : 1.5;
+        const clusterPenalty = difficulty === "hard" ? .5 : .35;
+        return occupied.size * 12 + spans * 8 + minimumSpan * 12 + turns * turnWeight +
+          blackCount * .02 - maxRegion * .25 - neighboringBlackPairs * clusterPenalty -
+          Math.max(0, spanTarget - minimumSpan) * 40;
+      }
+
+      function makePuzzle() {
+        n = Number(sizeSelect.value);
+        const difficulty = difficultySelect.value;
+        const target = routeLengthFor(n);
+        let best = null;
+        let bestScore = -Infinity;
+
+        for (let attempt = 0; attempt < 160; attempt++) {
+          const candidate = makeRandomRoute(target);
+          if (!candidate) continue;
+          const candidateBoard = boardForRoute(candidate);
+          const score = routeSpreadScore(candidate, candidateBoard, difficulty);
+          if (score > bestScore) {
+            best = { route: candidate, board: candidateBoard };
+            bestScore = score;
+          }
+        }
+
+        if (!best) {
+          throw new Error("无法生成空间路线，请重新生成。");
+        }
+
+        solution = best.route;
+        start = copyCell(solution[0]);
+        goal = copyCell(solution[solution.length - 1]);
+        current = copyCell(start);
+        board = best.board;
+
+        history = [];
+        steps = 0;
+        ended = false;
+        elapsedBeforeStart = 0;
+        timerStartedAt = null;
+        stopTimer();
+        stopDemo();
+        updateAll();
+        draw();
+      }
+
+      function toggleAt(p) {
+        board[p.x][p.y][p.z] = !board[p.x][p.y][p.z];
+        for (const q of neighbors(p)) {
+          board[q.x][q.y][q.z] = !board[q.x][q.y][q.z];
+        }
+      }
+
+      function countBlack() {
+        let count = 0;
+        for (let x = 0; x < n; x++) {
+          for (let y = 0; y < n; y++) {
+            for (let z = 0; z < n; z++) {
+              if (!board[x][y][z]) count++;
+            }
+          }
+        }
+        return count;
+      }
+
+      function isAdjacent(a, b) {
+        return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z) === 1;
+      }
+
+      function moveTo(next) {
+        if (ended || demoMode) return false;
+        if (!isAdjacent(current, next)) {
+          showToast("只能移动到与当前位置相邻的方块。");
+          return false;
+        }
+        if (sameCell(next, start)) {
+          showToast("起点只能到达一次，不能返回起点。");
+          return false;
+        }
+
+        history.push({
+          board: board.map((layer) => layer.map((row) => row.slice())),
+          current: copyCell(current),
+          steps: steps,
+          elapsed: currentElapsed()
+        });
+        if (timerStartedAt === null) timerStartedAt = Date.now();
+        current = copyCell(next);
+        toggleAt(current);
+        steps++;
+
+        if (sameCell(current, goal)) {
+          ended = true;
+          pauseTimer();
+          if (countBlack() === 0) {
+            setStatus("空间已全部变白，恭喜通关！", "done");
+            showToast("恭喜通关！你用 " + steps + " 步完成了黑白空间。");
+          } else {
+            setStatus("终点已抵达，但还有 " + countBlack() + " 个黑块。可撤销后继续尝试。", "warn");
+            showToast("还差一点：终点已抵达，仍有黑块未变白。撤销最后一步即可继续。");
+          }
+        }
+
+        updateAll();
+        draw();
+        return true;
+      }
+
+      function moveInDirection(dx, dy, dz) {
+        const next = { x: current.x + dx, y: current.y + dy, z: current.z + dz };
+        if (!cellAt(next.x, next.y, next.z)) {
+          showToast("这个方向已到达空间边界。");
+          return;
+        }
+        moveTo(next);
+      }
+
+      function undo() {
+        if (demoMode) stopDemo();
+        const previous = history.pop();
+        if (!previous) return;
+        board = previous.board;
+        current = previous.current;
+        steps = previous.steps;
+        ended = false;
+        elapsedBeforeStart = previous.elapsed;
+        timerStartedAt = steps > 0 ? Date.now() : null;
+        updateAll();
+        draw();
+        setStatus("已撤销一步，继续寻找通往终点的路线。", "");
+      }
+
+      function resetGame() {
+        stopDemo();
+        board = Array.from({ length: n }, () =>
+          Array.from({ length: n }, () => Array(n).fill(true))
+        );
+        for (let i = 1; i < solution.length; i++) toggleAt(solution[i]);
+        current = copyCell(start);
+        history = [];
+        steps = 0;
+        ended = false;
+        elapsedBeforeStart = 0;
+        timerStartedAt = null;
+        stopTimer();
+        updateAll();
+        draw();
+        setStatus("点击与当前位置相邻的方块开始移动", "");
+      }
+
+      function currentElapsed() {
+        return elapsedBeforeStart + (timerStartedAt === null ? 0 : Date.now() - timerStartedAt);
+      }
+
+      function pauseTimer() {
+        if (timerStartedAt !== null) {
+          elapsedBeforeStart += Date.now() - timerStartedAt;
+          timerStartedAt = null;
+        }
+        stopTimer();
+      }
+
+      function stopTimer() {
+        if (timerInterval !== null) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startTimerDisplay() {
+        if (timerInterval !== null) return;
+        timerInterval = setInterval(updateTime, 250);
+      }
+
+      function formatTime(ms) {
+        const total = Math.floor(ms / 1000);
+        const minutes = Math.floor(total / 60);
+        const seconds = total % 60;
+        const hours = Math.floor(minutes / 60);
+        if (hours > 0) {
+          return String(hours).padStart(2, "0") + ":" +
+            String(minutes % 60).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+        }
+        return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+      }
+
+      function updateTime() {
+        document.getElementById("timeValue").textContent = formatTime(currentElapsed());
+      }
+
+      function coordinate(p) {
+        return "(" + (p.x + 1) + "," + (p.y + 1) + "," + (p.z + 1) + ")";
+      }
+
+      function updateAll() {
+        document.getElementById("levelBadge").textContent = "空间 " + n + " × " + n + " × " + n;
+        document.getElementById("boardDimensions").textContent = (n * n * n) + " 个方块";
+        document.getElementById("currentPosition").textContent = "当前位置 " + coordinate(current);
+        document.getElementById("stepsValue").textContent = String(steps);
+        document.getElementById("blackValue").textContent = String(countBlack());
+        document.getElementById("solutionValue").textContent = (solution.length - 1) + " 步";
+        undoButton.disabled = history.length === 0 || demoMode;
+        answerButton.disabled = demoMode;
+        directionButtons.forEach((button) => {
+          button.disabled = demoMode || ended;
+        });
+        if (timerStartedAt === null) stopTimer();
+        else startTimerDisplay();
+        document.getElementById("timeValue").textContent = formatTime(currentElapsed());
+        if (!ended && !demoMode) {
+          setStatus(steps === 0 ? "点击与当前位置相邻的方块开始移动" : "选择一个相邻方块继续前进", "");
+        }
+      }
+
+      function setStatus(text, kind) {
+        document.getElementById("statusText").textContent = text;
+        const dot = document.getElementById("statusDot");
+        dot.className = "status-dot" + (kind ? " " + kind : "");
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+
+      function openAnswer() {
+        answerVisible = true;
+        answerPanel.hidden = false;
+        answerButton.hidden = true;
+        hideAnswerButton.hidden = false;
+        document.getElementById("answerHeading").textContent =
+          "构造路线 · " + (solution.length - 1) + " 步";
+        document.getElementById("routeList").textContent =
+          solution.map((p, index) => (index === 0 ? "起点 " : index === solution.length - 1 ? "终点 " : "") + coordinate(p)).join(" → ");
+        draw();
+      }
+
+      function closeAnswer() {
+        answerVisible = false;
+        answerPanel.hidden = true;
+        answerButton.hidden = false;
+        hideAnswerButton.hidden = true;
+        draw();
+      }
+
+      function stopDemo() {
+        if (demoInterval !== null) {
+          clearInterval(demoInterval);
+          demoInterval = null;
+        }
+        demoMode = false;
+        answerButton.disabled = false;
+        undoButton.disabled = history.length === 0;
+      }
+
+      function playAnswer() {
+        stopDemo();
+        resetGame();
+        demoMode = true;
+        answerButton.disabled = true;
+        undoButton.disabled = true;
+        setStatus("正在演示推荐路线…", "");
+        let index = 1;
+        const demoStepDelay = Math.max(420, Math.min(520, 9000 / solution.length));
+        demoInterval = setInterval(() => {
+          if (index >= solution.length) {
+            stopDemo();
+            return;
+          }
+          const next = solution[index++];
+          const before = current;
+          history.push({
+            board: board.map((layer) => layer.map((row) => row.slice())),
+            current: copyCell(before),
+            steps: steps,
+            elapsed: currentElapsed()
+          });
+          if (timerStartedAt === null) timerStartedAt = Date.now();
+          current = copyCell(next);
+          toggleAt(current);
+          steps++;
+          if (sameCell(current, goal)) {
+            ended = true;
+            pauseTimer();
+            stopDemo();
+            setStatus("演示完成：所有方块均为白色！", "done");
+          }
+          updateAll();
+          draw();
+        }, demoStepDelay);
+      }
+
+      function pointInPolygon(point, polygon) {
+        let inside = false;
+        for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+          const a = polygon[i], b = polygon[j];
+          const intersects = ((a.y > point.y) !== (b.y > point.y)) &&
+            (point.x < (b.x - a.x) * (point.y - a.y) / ((b.y - a.y) || 0.00001) + a.x);
+          if (intersects) inside = !inside;
+        }
+        return inside;
+      }
+
+      function polygon(points, fill, stroke, lineWidth) {
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lineWidth || 1;
+          ctx.stroke();
+        }
+      }
+
+      function drawAxisGizmo(cosYaw, sinYaw, cosPitch, sinPitch) {
+        const origin = { x: 54, y: 58 };
+        const axisLength = 30;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(12, 14, 86, 82, 13);
+        ctx.fillStyle = "rgba(255,255,255,.9)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(99,116,143,.2)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.font = "700 10px sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#56657c";
+        ctx.fillText("坐标轴", 22, 23);
+
+        const axes = [
+          { label: "X", vector: [1, 0, 0], color: "#d94b4b" },
+          { label: "Y", vector: [0, 1, 0], color: "#168a58" },
+          { label: "Z", vector: [0, 0, 1], color: "#356bd2" }
+        ];
+        for (const axis of axes) {
+          const [x, y, z] = axis.vector;
+          const rotatedX = x * cosYaw + z * sinYaw;
+          const rotatedZ = -x * sinYaw + z * cosYaw;
+          const rotatedY = y * cosPitch - rotatedZ * sinPitch;
+          const endpoint = {
+            x: origin.x + rotatedX * axisLength,
+            y: origin.y - rotatedY * axisLength
+          };
+          ctx.beginPath();
+          ctx.moveTo(origin.x, origin.y);
+          ctx.lineTo(endpoint.x, endpoint.y);
+          ctx.strokeStyle = axis.color;
+          ctx.lineWidth = 2.5;
+          ctx.lineCap = "round";
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(endpoint.x, endpoint.y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = axis.color;
+          ctx.fill();
+          ctx.font = "700 11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(axis.label, endpoint.x + rotatedX * 8, endpoint.y - rotatedY * 8);
+        }
+        ctx.beginPath();
+        ctx.arc(origin.x, origin.y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#506078";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function draw() {
+        if (!ctx) return;
+        const rect = canvas.getBoundingClientRect();
+        const width = rect.width;
+        const height = rect.height;
+        if (!width || !height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const pixelWidth = Math.round(width * dpr);
+        const pixelHeight = Math.round(height * dpr);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth;
+          canvas.height = pixelHeight;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const spacingXZ = 1.7;
+        const spacingY = 1.95;
+        const half = .35;
+        const cosYaw = Math.cos(yaw), sinYaw = Math.sin(yaw);
+        const cosPitch = Math.cos(pitchAngle), sinPitch = Math.sin(pitchAngle);
+        const extentXZ = (n - 1) * spacingXZ / 2 + half;
+        const extentY = (n - 1) * spacingY / 2 + half;
+        const maxHorizontal = Math.SQRT2 * extentXZ;
+        const maxVertical =
+          extentY + Math.SQRT2 * extentXZ * Math.sin(1.25);
+        const fitScale = Math.min(
+          width / (2 * maxHorizontal * 1.1),
+          height / (2 * maxVertical * 1.1)
+        );
+        const scale = fitScale * zoom;
+        const centerX = width / 2;
+        const centerY = height / 2 + scale * .04;
+        const project = (point) => {
+          const rotatedX = point.x * cosYaw + point.z * sinYaw;
+          const rotatedZ = -point.x * sinYaw + point.z * cosYaw;
+          const rotatedY = point.y * cosPitch - rotatedZ * sinPitch;
+          const depth = point.y * sinPitch + rotatedZ * cosPitch;
+          return { x: centerX + rotatedX * scale, y: centerY - rotatedY * scale, depth };
+        };
+        const visibleFaces = [
+          { normal: [1, 0, 0], corners: [[1, -1, -1], [1, -1, 1], [1, 1, 1], [1, 1, -1]] },
+          { normal: [-1, 0, 0], corners: [[-1, -1, 1], [-1, -1, -1], [-1, 1, -1], [-1, 1, 1]] },
+          { normal: [0, 1, 0], corners: [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]] },
+          { normal: [0, -1, 0], corners: [[-1, -1, 1], [1, -1, 1], [1, -1, -1], [-1, -1, -1]] },
+          { normal: [0, 0, 1], corners: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]] },
+          { normal: [0, 0, -1], corners: [[1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]] }
+        ];
+        const faceList = [];
+
+        for (let x = 0; x < n; x++) {
+          for (let y = 0; y < n; y++) {
+            for (let z = 0; z < n; z++) {
+              const center = {
+                x: (x - (n - 1) / 2) * spacingXZ,
+                y: ((n - 1) / 2 - y) * spacingY,
+                z: (z - (n - 1) / 2) * spacingXZ
+              };
+              const cell = { x, y, z };
+              const isWhite = board[x][y][z];
+              for (const face of visibleFaces) {
+                const [nx, ny, nz] = face.normal;
+                const normalZ = -nx * sinYaw + nz * cosYaw;
+                const facingCamera = ny * sinPitch + normalZ * cosPitch;
+                if (facingCamera <= 0.015) continue;
+
+                const vertices = face.corners.map(([vx, vy, vz]) => project({
+                  x: center.x + vx * half,
+                  y: center.y + vy * half,
+                  z: center.z + vz * half
+                }));
+                const depth = vertices.reduce((sum, vertex) => sum + vertex.depth, 0) / vertices.length;
+                const shade = .72 + .28 * facingCamera;
+                const base = isWhite ? [226, 237, 255] : [19, 27, 45];
+                faceList.push({
+                  cell,
+                  vertices,
+                  depth,
+                  fill: "rgba(" + Math.round(base[0] * shade) + "," +
+                    Math.round(base[1] * shade) + "," + Math.round(base[2] * shade) + "," +
+                    (isWhite ? ".68" : ".86") + ")",
+                  stroke: isWhite ? "rgba(92,108,130,.62)" : "rgba(28,38,56,.68)"
+                });
+              }
+            }
+          }
+        }
+        faceList.sort((a, b) => a.depth - b.depth);
+        hitFaces = [];
+        for (const face of faceList) {
+          const p = face.cell;
+          const selected = sameCell(p, current);
+          const goalCell = sameCell(p, goal);
+          const startCell = sameCell(p, start);
+          const highlighted = !ended && !demoMode && isAdjacent(current, p) && !startCell;
+          polygon(
+            face.vertices,
+            selected ? "rgba(255,143,36,.24)" : face.fill,
+            selected ? "#f97316" : goalCell ? "#ff829b" :
+              highlighted ? "rgba(114,224,193,.8)" : face.stroke,
+            selected ? 3.2 : goalCell ? 1.7 : highlighted ? 1.1 : .55
+          );
+          hitFaces.push({ cell: p, polygon: face.vertices });
+        }
+
+        const markScale = Math.max(8, Math.min(12, scale * .22));
+        for (const marker of [start, goal]) {
+          if (!marker) continue;
+          const position = project({
+            x: (marker.x - (n - 1) / 2) * spacingXZ,
+            y: ((n - 1) / 2 - marker.y) * spacingY,
+            z: (marker.z - (n - 1) / 2) * spacingXZ
+          });
+          ctx.beginPath();
+          ctx.arc(position.x, position.y, Math.max(3, half * scale * .34), 0, Math.PI * 2);
+          ctx.fillStyle = sameCell(marker, start) ? "rgba(114,224,193,.95)" : "rgba(255,130,155,.95)";
+          ctx.fill();
+          if (scale > 22) {
+            ctx.font = "700 " + markScale + "px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#10172a";
+            ctx.fillText(sameCell(marker, start) ? "S" : "G", position.x, position.y);
+          }
+        }
+
+        if (answerVisible) {
+          for (const p of solution) {
+            const position = project({
+              x: (p.x - (n - 1) / 2) * spacingXZ,
+              y: ((n - 1) / 2 - p.y) * spacingY,
+              z: (p.z - (n - 1) / 2) * spacingXZ
+            });
+            ctx.beginPath();
+            ctx.arc(position.x, position.y, Math.max(1.5, scale * .035), 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(155,140,255,.9)";
+            ctx.fill();
+          }
+        }
+
+        const currentCenter = {
+          x: (current.x - (n - 1) / 2) * spacingXZ,
+          y: ((n - 1) / 2 - current.y) * spacingY,
+          z: (current.z - (n - 1) / 2) * spacingXZ
+        };
+        const currentTop = project({
+          x: currentCenter.x,
+          y: currentCenter.y + half,
+          z: currentCenter.z
+        });
+        const currentBadge = project({
+          x: currentCenter.x,
+          y: currentCenter.y + half + .22,
+          z: currentCenter.z
+        });
+        const badgeRadius = Math.max(4, Math.min(7, scale * .14));
+        ctx.save();
+        ctx.shadowColor = "rgba(194, 65, 12, .62)";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(currentTop.x, currentTop.y);
+        ctx.lineTo(currentBadge.x, currentBadge.y);
+        ctx.strokeStyle = "#c2410c";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(currentBadge.x, currentBadge.y, badgeRadius + 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(currentBadge.x, currentBadge.y, badgeRadius, 0, Math.PI * 2);
+        ctx.fillStyle = "#f97316";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(currentBadge.x, currentBadge.y, Math.max(1.5, badgeRadius * .3), 0, Math.PI * 2);
+        ctx.fillStyle = "#fff";
+        ctx.fill();
+        ctx.restore();
+
+        if (hoveredCell && !ended && !demoMode) {
+          const found = hitFaces.find((face) => sameCell(face.cell, hoveredCell));
+          if (found) {
+            const point = found.polygon[0];
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = "#72e0c1";
+            ctx.fill();
+          }
+        }
+        drawAxisGizmo(cosYaw, sinYaw, cosPitch, sinPitch);
+      }
+
+      function cellFromPointer(event) {
+        const rect = canvas.getBoundingClientRect();
+        const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        for (let i = hitFaces.length - 1; i >= 0; i--) {
+          if (pointInPolygon(point, hitFaces[i].polygon)) return hitFaces[i].cell;
+        }
+        return null;
+      }
+
+      canvas.addEventListener("click", (event) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        const bounds = canvas.getBoundingClientRect();
+        const pointerX = event.clientX - bounds.left;
+        const pointerY = event.clientY - bounds.top;
+        if (pointerX >= 12 && pointerX <= 98 && pointerY >= 14 && pointerY <= 96) return;
+        const cell = cellFromPointer(event);
+        if (cell) moveTo(cell);
+      });
+
+      canvas.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || demoMode) return;
+        pointerDrag = {
+          pointerId: event.pointerId,
+          lastX: event.clientX,
+          lastY: event.clientY,
+          moved: false
+        };
+        canvas.setPointerCapture(event.pointerId);
+      });
+
+      canvas.addEventListener("pointermove", (event) => {
+        if (pointerDrag && event.pointerId === pointerDrag.pointerId) {
+          const dx = event.clientX - pointerDrag.lastX;
+          const dy = event.clientY - pointerDrag.lastY;
+          if (Math.abs(dx) + Math.abs(dy) > 2) pointerDrag.moved = true;
+          pointerDrag.lastX = event.clientX;
+          pointerDrag.lastY = event.clientY;
+          if (pointerDrag.moved) {
+            yaw += dx * .009;
+            pitchAngle = Math.max(-1.25, Math.min(1.25, pitchAngle + dy * .009));
+            hoveredCell = null;
+            canvas.classList.add("dragging");
+            draw();
+          }
+          return;
+        }
+        const cell = cellFromPointer(event);
+        const nextHover = cell && isAdjacent(current, cell) ? cell : null;
+        if (!sameCell(nextHover, hoveredCell)) {
+          hoveredCell = nextHover;
+          draw();
+        }
+      });
+
+      function finishPointerDrag(event) {
+        if (!pointerDrag || event.pointerId !== pointerDrag.pointerId) return;
+        const moved = pointerDrag.moved;
+        pointerDrag = null;
+        canvas.classList.remove("dragging");
+        if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+        if (moved) {
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 80);
+        }
+      }
+
+      canvas.addEventListener("pointerup", finishPointerDrag);
+      canvas.addEventListener("pointercancel", finishPointerDrag);
+      canvas.addEventListener("wheel", (event) => {
+        event.preventDefault();
+        zoom = Math.max(.65, Math.min(2.4, zoom * Math.exp(-event.deltaY * .001)));
+        draw();
+      }, { passive: false });
+      canvas.addEventListener("pointerleave", () => {
+        if (pointerDrag) return;
+        hoveredCell = null;
+        draw();
+      });
+
+      document.getElementById("newGameButton").addEventListener("click", () => {
+        try {
+          makePuzzle();
+          closeAnswer();
+        } catch (error) {
+          showToast(error.message);
+        }
+      });
+      undoButton.addEventListener("click", undo);
+      resetButton.addEventListener("click", resetGame);
+      answerButton.addEventListener("click", openAnswer);
+      hideAnswerButton.addEventListener("click", closeAnswer);
+      document.getElementById("playAnswerButton").addEventListener("click", playAnswer);
+      directionButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          moveInDirection(
+            Number(button.dataset.dx),
+            Number(button.dataset.dy),
+            Number(button.dataset.dz)
+          );
+        });
+      });
+      sizeSelect.addEventListener("change", () => {
+        try {
+          makePuzzle();
+          closeAnswer();
+        } catch (error) {
+          showToast(error.message);
+        }
+      });
+      difficultySelect.addEventListener("change", () => {
+        try {
+          makePuzzle();
+          closeAnswer();
+        } catch (error) {
+          showToast(error.message);
+        }
+      });
+
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "Backspace" || event.key.toLowerCase() === "z" && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          undo();
+        }
+      });
+      window.addEventListener("resize", draw);
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(draw).observe(canvasWrap);
+      }
+
+      try {
+        makePuzzle();
+      } catch (error) {
+        setStatus(error.message, "warn");
+      }
+    })();
+  </script>
+</body>
+</html>
